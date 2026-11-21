@@ -6,6 +6,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+
 
 @Autonomous (name= "Up Shoot Garden Park", group= "Comp" )
 public class UpShootGardenPark extends AutoBase {

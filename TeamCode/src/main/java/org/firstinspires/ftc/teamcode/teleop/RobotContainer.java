@@ -203,6 +203,7 @@ public class RobotContainer extends CommandOpMode {
     @Override
     public void preRun() {
         startTime = System.currentTimeMillis();
+        flowerSubsystem.up();
     }
     private void logLoopTime() {
         long now = System.currentTimeMillis();

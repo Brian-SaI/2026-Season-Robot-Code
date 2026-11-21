@@ -6,7 +6,9 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
+@Disabled
 @Autonomous (name= "Up Shoot Garden Down Shoot", group= "Comp" )
 public class UpShootGardenDownShoot extends AutoBase {
     private final PoseFactory poseFactory = PoseFactory.degrees();

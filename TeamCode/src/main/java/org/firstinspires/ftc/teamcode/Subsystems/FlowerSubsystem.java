@@ -10,7 +10,6 @@ public class FlowerSubsystem extends SubsystemBase {
     public FlowerSubsystem(HardwareMap hMap) {
         leftFlower = hMap.get(Servo.class, "LeftFlower");
         rightFlower = hMap.get(Servo.class, "RightFlower");
-        up();
     }
     public void up() {
         leftFlower.setPosition(1.0);

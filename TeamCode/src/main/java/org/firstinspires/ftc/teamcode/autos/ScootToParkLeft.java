@@ -5,6 +5,8 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+
 
 @Autonomous(name = "Scoot To Park - Left Side", group = "Comp")
 public class ScootToParkLeft extends AutoBase {

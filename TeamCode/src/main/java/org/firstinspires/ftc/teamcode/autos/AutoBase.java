@@ -81,6 +81,7 @@ public abstract class AutoBase extends CommandOpMode {
         vision = new VisionSubsystem(hardwareMap, telemetry, alliance, this);
         shooter = new ShooterSubsystem(hardwareMap,telemetry, vision);
         flower = new FlowerSubsystem(hardwareMap);
+        flower.up();
         states = new HashMap<>();
         states.put(END_STATE, new AutoState(
                 sequential(
