@@ -16,7 +16,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
     @Config
     public static class ShooterParams {
-        public static double VELOCITY_THRESHOLD = 100.0;
+        public static double VELOCITY_THRESHOLD = 150.0;
 
         public static double CLOSE_DISTANCE_P = 53;
         public static double CLOSE_RPM_P = 3100.0;
@@ -146,7 +146,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
     public boolean isTargetVelocity() {
         return Math.abs(ShooterParams.pTargetRPM - getPollenRPM()) < ShooterParams.VELOCITY_THRESHOLD
-            && Math.abs(ShooterParams.nTargetRPM - getNectarRPM()) < ShooterParams.VELOCITY_THRESHOLD;
+            || Math.abs(ShooterParams.nTargetRPM - getNectarRPM()) < ShooterParams.VELOCITY_THRESHOLD;
     }
 
     public double calculatePollenRpm(double distance) {
