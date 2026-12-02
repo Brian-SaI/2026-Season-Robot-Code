@@ -52,7 +52,7 @@ public class RobotContainer extends CommandOpMode {
 
     public static double DRIVE_SPEED = 0.9;
     public static double DRIVE_SPEED_FAST = 1.0;
-    public static double DRIVE_SPEED_SLOW = 0.5;
+    public static double DRIVE_SPEED_SLOW = 0.3;
 
     private Alliance alliance;
     // Subsystems

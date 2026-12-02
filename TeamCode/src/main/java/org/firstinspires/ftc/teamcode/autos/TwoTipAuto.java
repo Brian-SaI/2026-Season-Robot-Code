@@ -61,7 +61,7 @@ public class TwoTipAuto extends AutoBase {
     private final Pose secondshoot = poseFactory.of(60, 133.3, -270);
     private final Pose secondshootControl1 = poseFactory.of(0, 84.4381, 0);
     private final Pose secondshootControl2 = poseFactory.of(56.0997, 114.1263, 0);
-    private final Pose downPark = poseFactory.of(13.0791, 120.4182, 90);
+    private final Pose downPark = poseFactory.of(13.75, 94.0, 90);
     private final Pose downParkControl1 = poseFactory.of(62.879, 95.8837, 0);
 
     public Path downPark() {
