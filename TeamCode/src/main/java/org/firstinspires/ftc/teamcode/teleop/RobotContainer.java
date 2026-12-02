@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.Alliance;
 import org.firstinspires.ftc.teamcode.Commands.AutoFlyWheelCommand;
 import org.firstinspires.ftc.teamcode.Commands.CommandDrivetrain;
 import org.firstinspires.ftc.teamcode.Commands.FlowerDownCommand;
+import org.firstinspires.ftc.teamcode.Commands.FlowerUpCommand;
 import org.firstinspires.ftc.teamcode.Commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.Commands.OverrideShootCommand;
 import org.firstinspires.ftc.teamcode.Commands.ShootCommand;
@@ -140,7 +141,6 @@ public class RobotContainer extends CommandOpMode {
         autoFlyWheelCommand = new AutoFlyWheelCommand(shooterSubsystem);
         idleFlyWheelCommand = new IdleFlyWheelCommand(shooterSubsystem);
         shootCommand = new ShootCommand(shooterSubsystem, indexerSubsystem,telemetry);
-        //flowerCommand = new FlowerUpCommand(flowerSubsystem);
 
 
 
@@ -149,7 +149,9 @@ public class RobotContainer extends CommandOpMode {
         manipulatorController.getGamepadButton(GamepadKeys.Button.TRIANGLE).whenHeld(shootCommand);
         manipulatorController.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenHeld(outtakeCommand);
         manipulatorController.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenHeld(new OverrideShootCommand(shooterSubsystem, indexerSubsystem, telemetry));
-        manipulatorController.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).toggleWhenPressed(new FlowerDownCommand (flowerSubsystem));
+        manipulatorController.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+                .whenPressed(new FlowerDownCommand (flowerSubsystem))
+                .whenReleased(new FlowerUpCommand(flowerSubsystem));
         new Trigger(() -> manipulatorController.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
                 .whenActive(startFlyWheelCommand)
                 .whenInactive(idleFlyWheelCommand);
