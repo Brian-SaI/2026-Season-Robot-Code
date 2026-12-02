@@ -105,15 +105,15 @@ public class VisionDownSideShootFlowerShoot extends AutoBase {
                         flowerDown(),
                         parallelRace(
                                 sequential(
-                                        follow(path2(),1.0),
-                                        follow(shimmyOne(),1.0),
-                                        follow(shimmyTwo(),1.0),
+                                        followWithTimeOut(path2(),1.0,1000),
+                                        followWithTimeOut(shimmyOne(),1.0,1000),
+                                        followWithTimeOut(shimmyTwo(),1.0,1000),
                                         pause(1000),
                                         follow(path3())
                                 ),
                                 intake()),
                         flowerUp(),
-                        follow(path1_2()),
+                        followWithTimeOut(path1_2(), 2000),
                         shoot()),
                 () ->"park" ));
     }

@@ -6,13 +6,13 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Subsystems.IndexerSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 
-public class OShootCommand extends CommandBase {
+public class OverrideShootCommand extends CommandBase {
 
     ShooterSubsystem shooterSubsystem;
     IndexerSubsystem indexerSubsystem;
     Telemetry telemetry;
 
-    public OShootCommand(ShooterSubsystem shooterSubsystem, IndexerSubsystem indexerSubsystem, Telemetry telemetry) {
+    public OverrideShootCommand(ShooterSubsystem shooterSubsystem, IndexerSubsystem indexerSubsystem, Telemetry telemetry) {
         this.shooterSubsystem = shooterSubsystem;
         this.indexerSubsystem = indexerSubsystem;
         this.telemetry = telemetry;

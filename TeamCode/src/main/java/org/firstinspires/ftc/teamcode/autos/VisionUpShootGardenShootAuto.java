@@ -103,9 +103,9 @@ public class VisionUpShootGardenShootAuto extends AutoBase {
                         parallelRace(
                                 intake(),
                                 sequential(
-                                        follow(path1(), 1.0),
+                                        followWithTimeOut(path1(), 1.0,5000),
                                         pause(1000))),
-                        follow(path2(), 1.0),
+                        followWithTimeOut(path2(), 1.0, 5000),
                         stopCommand()),
                 visionStateChange("shoot", "go park")
         ));
@@ -137,15 +137,15 @@ public class VisionUpShootGardenShootAuto extends AutoBase {
                         ),
                         parallelRace(
                                 sequential(
-                                        follow(intakeflower(), 0.5),
-                                        follow(shimmyLeft(), 1.0),
-                                        follow(shimmyRight(), 1.0),
+                                        followWithTimeOut(intakeflower(), 0.5,2000),
+                                        followWithTimeOut(shimmyLeft(), 1.0,1000),
+                                        followWithTimeOut(shimmyRight(), 1.0,1000),
                                         pause(1000)
                                 ),
                                 intake()
                         ),
                         parallel(
-                                follow(flowerToShoot(), 3.0),
+                                followWithTimeOut(flowerToShoot(), 3.0, 5000),
                                 sequential(
                                         parallelRace(
                                                 pause(500),
