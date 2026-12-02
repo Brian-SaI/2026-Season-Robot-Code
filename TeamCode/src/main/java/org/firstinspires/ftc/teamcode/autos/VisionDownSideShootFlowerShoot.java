@@ -42,7 +42,7 @@ public class VisionDownSideShootFlowerShoot extends AutoBase {
     private final Pose start = poseFactory.of(60.0256, 133.3588, 90);
     private final Pose path1 = poseFactory.of(48, 120, 90);
     private final Pose path1Control1 = poseFactory.of(60.3006, 113.2799, 0);
-    private final Pose point2 = poseFactory.of(48, 127.5, 90);
+    private final Pose point2 = poseFactory.of(48, 128, 90);
     private final Pose point2Shimmy = poseFactory.of(45, 127.5, 90);
     private final Pose point3 = poseFactory.of(48, 120, 90);
     private final Pose path1_2 = poseFactory.of(60, 133, 90);

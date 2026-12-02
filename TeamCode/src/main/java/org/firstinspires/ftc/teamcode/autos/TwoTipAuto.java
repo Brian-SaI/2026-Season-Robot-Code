@@ -54,7 +54,7 @@ public class TwoTipAuto extends AutoBase {
     private final Pose point3Control1 = poseFactory.of(16.1287, 52.3292, 0);
     private final Pose driveFlower = poseFactory.of(22.5064, 47.4472, 180);
     private final Pose driveFlowerControl1 = poseFactory.of(58.7139, 33.827, 0);
-    private final Pose intakeflower = poseFactory.of(12.0, 47.569, 180);
+    private final Pose intakeflower = poseFactory.of(11.5, 47.569, 180);
     private final Pose flowerToShootStart = poseFactory.of(12.0962, 47.569, 180);
     private final Pose flowerShimmy = poseFactory.of(12.0962, 50.0, 180);
     private final Pose flowerToShoot = poseFactory.of(58.9282, 8.0445, -90);
