@@ -62,7 +62,7 @@ public class TwoTipAuto extends AutoBase {
     private final Pose secondshootControl1 = poseFactory.of(0, 84.4381, 0);
     private final Pose secondshootControl2 = poseFactory.of(56.0997, 114.1263, 0);
     private final Pose downPark = poseFactory.of(13.75, 94.0, 90);
-    private final Pose downParkControl1 = poseFactory.of(62.879, 95.8837, 0);
+    private final Pose downParkControl1 = poseFactory.of(62.879, 102, 0);
 
     public Path downPark() {
         return Paths.curve(secondshoot, downParkControl1, downPark).constant(downPark);
@@ -187,7 +187,7 @@ public class TwoTipAuto extends AutoBase {
                         stopCommand()
 
                 ),
-                visionStateChange("shoot flower", "go park")
+                visionStateChange("shoot flower", "down shoot")
         ));
     }
 
