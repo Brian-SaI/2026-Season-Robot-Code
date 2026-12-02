@@ -14,6 +14,7 @@ import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 
 import org.firstinspires.ftc.teamcode.Alliance;
+import org.firstinspires.ftc.teamcode.Commands.AutoStartFlyWheelCommand;
 import org.firstinspires.ftc.teamcode.Commands.FlowerDownCommand;
 import org.firstinspires.ftc.teamcode.Commands.FlowerUpCommand;
 import org.firstinspires.ftc.teamcode.Commands.FollowPathCommand;
@@ -147,12 +148,22 @@ public abstract class AutoBase extends CommandOpMode {
     protected Command follow(Path path, double tolarance) {
         return new FollowPathCommand(drivetrain, path, tolarance, telemetry);
     }
+    protected Command followWithTimeOut(Path path, long timeOutMs) {
+        return parallelRace(follow(path),
+                pause(timeOutMs)
+                );
+    }
+    protected Command followWithTimeOut(Path path, double tolarance, long timeOutMs) {
+        return parallelRace(follow(path, tolarance),
+                pause(timeOutMs)
+        );
+    }
 
     protected Command stopCommand() {
         return drivetrain.stopCommand();
     }
 
-    protected Command startFlywheel(){return new StartFlyWheelCommand(shooter);}
+    protected Command startFlywheel(){return new AutoStartFlyWheelCommand(shooter);}
 
 
     protected Command stopFlywheel(){return new StopFlyWheelCommand(shooter);}
