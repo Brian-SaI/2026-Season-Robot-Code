@@ -59,10 +59,11 @@ public class TwoTipAuto extends AutoBase {
     private final Pose flowerShimmy = poseFactory.of(12.0962, 50.0, 180);
     private final Pose flowerToShoot = poseFactory.of(58.9282, 8.0445, -90);
     private final Pose secondshoot = poseFactory.of(60, 133.3, -270);
-    private final Pose secondshootControl1 = poseFactory.of(0, 84.4381, 0);
-    private final Pose secondshootControl2 = poseFactory.of(56.0997, 114.1263, 0);
+    private final Pose secondshootControl1 = poseFactory.of(0, 56.854, 0);
+    private final Pose secondshootControl2 = poseFactory.of(29.3579, 120.4432, 0);
+    private final Pose secondshootControl3 = poseFactory.of(66.4096, 107.426, 0);
     private final Pose downPark = poseFactory.of(13.75, 94.0, 90);
-    private final Pose downParkControl1 = poseFactory.of(62.879, 102, 0);
+    private final Pose downParkControl1 = poseFactory.of(60, 105, 0);
 
     public Path downPark() {
         return Paths.curve(secondshoot, downParkControl1, downPark).constant(downPark);
@@ -70,7 +71,7 @@ public class TwoTipAuto extends AutoBase {
 
 
     public Path secondshoot() {
-        return Paths.curve(start, secondshootControl1, secondshootControl2, secondshoot).linear(start, secondshoot);
+        return Paths.curve(start, secondshootControl1, secondshootControl2, secondshootControl3, secondshoot).linear(start, secondshoot);
     }
 
     public Path driveFlower() {
@@ -167,10 +168,10 @@ public class TwoTipAuto extends AutoBase {
                         ),
                         parallelRace(
                                 sequential(
-                                        followWithTimeOut(intakeflower(), 0.5, 2000),
+                                        followWithTimeOut(intakeflower(), 0.5, 1000),
                                         followWithTimeOut(shimmyLeft(), 1.0, 1000),
                                         followWithTimeOut(shimmyRight(), 1.0,1000),
-                                        pause(1000)
+                                        pause(500)
                                 ),
                                 intake()
                         ),
