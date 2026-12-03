@@ -120,6 +120,7 @@ public class TwoTipAuto extends AutoBase {
                                 sequential(
                                         followWithTimeOut(path1(), 1.0,5000),
                                         pause(1000))),
+
                         followWithTimeOut(path2(), 1.0, 5000),
                         stopCommand()),
                 visionStateChange("shoot", "down shoot")
