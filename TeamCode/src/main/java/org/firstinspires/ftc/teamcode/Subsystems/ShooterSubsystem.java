@@ -42,8 +42,8 @@ public class ShooterSubsystem extends SubsystemBase {
         public static long targetDistanceAgeMs = 0;
         public static long targetDistanceLastMs = 0;
 
-        public static double LEFT_GATE_OPEN = 1.0;
-        public static double RIGHT_GATE_OPEN = 0.02;
+        public static double LEFT_GATE_OPEN = 0.96;
+        public static double RIGHT_GATE_OPEN = 0.05;
         public static double LEFT_GATE_CLOSED = 0.75;
         public static double RIGHT_GATE_CLOSED = 0.26;
     }
