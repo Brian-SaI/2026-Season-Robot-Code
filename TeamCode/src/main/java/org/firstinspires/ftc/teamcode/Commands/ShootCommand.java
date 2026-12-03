@@ -11,14 +11,20 @@ public class ShootCommand extends CommandBase {
     ShooterSubsystem shooterSubsystem;
     IndexerSubsystem indexerSubsystem;
     Telemetry telemetry;
+    boolean isPollenOnly;
 
-    public ShootCommand(ShooterSubsystem shooterSubsystem, IndexerSubsystem indexerSubsystem, Telemetry telemetry) {
+    public ShootCommand(ShooterSubsystem shooterSubsystem, IndexerSubsystem indexerSubsystem, Telemetry telemetry, boolean isPollenOnly) {
         this.shooterSubsystem = shooterSubsystem;
         this.indexerSubsystem = indexerSubsystem;
         this.telemetry = telemetry;
+        this.isPollenOnly = isPollenOnly;
 
         addRequirements(shooterSubsystem);
 
+    }
+
+    public ShootCommand(ShooterSubsystem shooterSubsystem, IndexerSubsystem indexerSubsystem, Telemetry telemetry) {
+        this(shooterSubsystem, indexerSubsystem, telemetry, false);
     }
 
     @Override
@@ -29,7 +35,7 @@ public class ShootCommand extends CommandBase {
 
     @Override
     public void execute() {
-        if (shooterSubsystem.isTargetVelocity()) {
+        if (shooterSubsystem.isTargetVelocity(isPollenOnly)) {
             shooterSubsystem.openGate();
             indexerSubsystem.runIndexerFast();
         } else {

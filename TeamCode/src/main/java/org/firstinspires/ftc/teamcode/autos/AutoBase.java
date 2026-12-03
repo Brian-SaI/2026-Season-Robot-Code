@@ -170,8 +170,8 @@ public abstract class AutoBase extends CommandOpMode {
 
     protected Command shoot(){
         return  parallelRace(
-                new ShootCommand(shooter, indexer, telemetry),
-                new TimerCommand(3000));
+                new ShootCommand(shooter, indexer, telemetry, true),
+                new TimerCommand(4000));
     }
 
     protected Command pause(long timeInMs){

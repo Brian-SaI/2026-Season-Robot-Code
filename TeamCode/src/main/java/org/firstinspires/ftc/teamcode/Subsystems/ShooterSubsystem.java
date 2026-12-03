@@ -16,12 +16,12 @@ public class ShooterSubsystem extends SubsystemBase {
 
     @Config
     public static class ShooterParams {
-        public static double VELOCITY_THRESHOLD = 150.0;
+        public static double VELOCITY_THRESHOLD = 100.0;
 
         public static double CLOSE_DISTANCE_P = 53;
-        public static double CLOSE_RPM_P = 3100.0;
+        public static double CLOSE_RPM_P = 3170.0;
         public static double FAR_DISTANCE_P = 69.0;
-        public static double FAR_RPM_P = 3260;
+        public static double FAR_RPM_P = 3330;
         public static double CLOSE_DISTANCE_N = 56.5;
         public static double CLOSE_RPM_N = 3150;
         public static double FAR_DISTANCE_N = 72;
@@ -33,7 +33,7 @@ public class ShooterSubsystem extends SubsystemBase {
         public static double SHOOTER_F=12.6189;
         public static boolean RESET_PID = false;
 
-        public static double DEFAULT_RPM_P = 3190;
+        public static double DEFAULT_RPM_P = 3260;
         public static double DEFALUT_RPM_N = 3240;
         public static double pTargetRPM = 0.0;
         public static double nTargetRPM = 0.0;
@@ -48,10 +48,10 @@ public class ShooterSubsystem extends SubsystemBase {
         public static double RIGHT_GATE_CLOSED = 0.26;
     }
 
-    static final double P_GEAR_RATIO = 24.0 / 37.0;
+    static final double P_GEAR_RATIO = 20.0 / 21.0;//24.0 / 37.0;
     private static final double P_TICKS_PER_REVOLUTION = 28;
 
-    static final double N_GEAR_RATIO = 29.0 / 43.0;
+    static final double N_GEAR_RATIO = 20.0 / 22.0; // 29.0 / 43.0;
     private static final double N_TICKS_PER_REVOLUTION = 28;
 
     private final DcMotorEx pShooter;
@@ -144,7 +144,10 @@ public class ShooterSubsystem extends SubsystemBase {
         setNectarRPM(ShooterParams.nTargetRPM);
     }
 
-    public boolean isTargetVelocity() {
+    public boolean isTargetVelocity(boolean isPollenOnly) {
+        if (isPollenOnly) {
+            return Math.abs(ShooterParams.pTargetRPM - getPollenRPM()) < ShooterParams.VELOCITY_THRESHOLD;
+        }
         return Math.abs(ShooterParams.pTargetRPM - getPollenRPM()) < ShooterParams.VELOCITY_THRESHOLD
             || Math.abs(ShooterParams.nTargetRPM - getNectarRPM()) < ShooterParams.VELOCITY_THRESHOLD;
     }
