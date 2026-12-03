@@ -77,7 +77,7 @@ public class Constants {
                 c.naturalForwardDeceleration.set(27.694851977583866);
                 c.naturalStrafeDeceleration.set(66.80468205342298);
 
-                c.velocityConstraint.set(40.0);
+                c.velocityConstraint.set(60.0);
                 //c.maxAccelerationConstraint.set(20.0);
                 c.maxDecelerationConstraint.set(15.0);
             }
