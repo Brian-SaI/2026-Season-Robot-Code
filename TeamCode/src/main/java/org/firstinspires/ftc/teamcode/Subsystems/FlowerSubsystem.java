@@ -12,13 +12,13 @@ public class FlowerSubsystem extends SubsystemBase {
         rightFlower = hMap.get(Servo.class, "RightFlower");
     }
     public void up() {
-        leftFlower.setPosition(1.0);
-        rightFlower.setPosition(0.035);
+        leftFlower.setPosition(0.945);
+        rightFlower.setPosition(0.055);
 
     }
     public void down() {
-        leftFlower.setPosition(0.61);
-        rightFlower.setPosition(0.46);
+        leftFlower.setPosition(0.49);
+        rightFlower.setPosition(0.51);
 
     }
 }
