@@ -15,7 +15,7 @@ public class IndexerSubsystem extends SubsystemBase {
     private final DcMotorEx indexer;
 
     public static double SLOW_SPEED=0.45;
-    public static double FAST_SPEED= 0.75;
+    public static double FAST_SPEED= 0.7;
 
     private boolean isSlowRequested = false;
     private boolean isFastRequested = false;
