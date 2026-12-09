@@ -166,7 +166,7 @@ public class VisionUpShootWaitAuto extends AutoBase {
                         stopCommand()
 
                 ),
-                visionStateChange("shoot flower", "go park")
+                visionStateChange("shoot flower", "Wait for tag")
         ));
     }
 
