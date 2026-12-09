@@ -7,11 +7,13 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.util.Timing;
 
 import org.firstinspires.ftc.teamcode.Alliance;
 import org.firstinspires.ftc.teamcode.Commands.AutoStartFlyWheelCommand;
@@ -50,6 +52,7 @@ public abstract class AutoBase extends CommandOpMode {
     protected FlowerSubsystem flower;
 
     protected VisionSubsystem vision;
+    protected Timing.Timer autoTimer;
 
     public static class AutoState {
         public Command behavior;
@@ -82,6 +85,7 @@ public abstract class AutoBase extends CommandOpMode {
         vision = new VisionSubsystem(hardwareMap, telemetry, alliance, this);
         shooter = new ShooterSubsystem(hardwareMap,telemetry, vision);
         flower = new FlowerSubsystem(hardwareMap);
+        autoTimer = new Timing.Timer(30);
         flower.up();
         states = new HashMap<>();
         states.put(END_STATE, new AutoState(
@@ -98,6 +102,7 @@ public abstract class AutoBase extends CommandOpMode {
         schedule(
                 Objects.requireNonNull(states.get(currentState)).behavior
         );
+        autoTimer.start();
     }
 
     @Override
@@ -176,6 +181,14 @@ public abstract class AutoBase extends CommandOpMode {
 
     protected Command pause(long timeInMs){
             return new TimerCommand(timeInMs);
+    }
+    protected Command waitForTimeRemaining(long timerRemaining){
+        return new CommandBase() {
+            @Override
+            public boolean isFinished() {
+                return autoTimer.remainingTime() <= timerRemaining;
+            }
+        };
     }
 
     protected Command waitForTarget(){
