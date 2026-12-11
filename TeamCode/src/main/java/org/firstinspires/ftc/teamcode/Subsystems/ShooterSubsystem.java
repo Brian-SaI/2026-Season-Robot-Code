@@ -6,31 +6,44 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.controller.PIDController;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+
+import java.util.function.Supplier;
 
 public class ShooterSubsystem extends SubsystemBase {
     VisionSubsystem visionSubsystem;
 
     @Config
     public static class ShooterParams {
-        public static double VELOCITY_THRESHOLD = 100.0;
+        public static double VELOCITY_THRESHOLD = 75.0;
 
         public static double CLOSE_DISTANCE_P = 53;
         public static double CLOSE_RPM_P = 3270.0;
         public static double FAR_DISTANCE_P = 69.0;
         public static double FAR_RPM_P = 3450;
         public static double CLOSE_DISTANCE_N = 56.5;
-        public static double CLOSE_RPM_N = 3150;
+        public static double CLOSE_RPM_N = 3125;
         public static double FAR_DISTANCE_N = 72;
-        public static double FAR_RPM_N = 3275;
+        public static double FAR_RPM_N = 3250;
 
+        public static double POLLEN_S = 1.2;
+        public static double POLLEN_F = 0.00468;
+        public static double POLLEN_P = 0.08;
+        public static double POLLEN_I = 0.0;
+        public static double POLLEN_D = 0.0;
 
-        public static double SHOOTER_P=120.0;
-        public static double SHOOTER_D=15.0;
-        public static double SHOOTER_F=12.6189;
+        public static double NECTAR_S = 1.5;
+        public static double NECTAR_F = 0.00446;
+        public static double NECTAR_P = 0.06;
+        public static double NECTAR_I = 0.0;
+        public static double NECTAR_D = 0.0;
+
         public static boolean RESET_PID = false;
 
         public static double DEFAULT_RPM_P = 3380;
@@ -62,34 +75,49 @@ public class ShooterSubsystem extends SubsystemBase {
 
     private final Telemetry telemetry;
 
-    public ShooterSubsystem(final HardwareMap hMap, final Telemetry telemetry, VisionSubsystem visionSubsystem) {
+    PIDController pollenController;
+    PIDController nectarController;
+
+    VoltageSensor batteryVoltageSensor;
+    ElapsedTime voltageTimer = new ElapsedTime();
+    double inputVoltage;
+    double commandedPollenVoltage;
+    double commandedNectarVoltage;
+
+    public ShooterSubsystem(
+            final HardwareMap hMap,
+            final Telemetry telemetry,
+            VisionSubsystem visionSubsystem) {
         this.telemetry = telemetry;
+        this.visionSubsystem = visionSubsystem;
+
         pShooter = hMap.get(DcMotorEx.class, "PollenShoot");
         nShooter = hMap.get(DcMotorEx.class,"NectarShoot");
         leftGate = hMap.get(Servo.class, "Left Gate");
         rightGate = hMap.get(Servo.class, "Right Gate");
+        batteryVoltageSensor = hMap.voltageSensor.get("Expansion Hub 1");
+        inputVoltage = batteryVoltageSensor.getVoltage();
+        voltageTimer.reset();
 
-        leftGate.setPosition(ShooterParams.LEFT_GATE_OPEN);
-        rightGate.setPosition(ShooterParams.RIGHT_GATE_OPEN);
-
-        this.visionSubsystem = visionSubsystem;
-
-        pShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        nShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
+        pShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        nShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         pShooter.setDirection(DcMotorSimple.Direction.REVERSE);
         nShooter.setDirection(DcMotorSimple.Direction.FORWARD);
-
-        pShooter.setVelocity(0);
-        nShooter.setVelocity(0);
+        pShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        nShooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        pShooter.setPower(0);
+        nShooter.setPower(0);
+        commandedPollenVoltage = 0.0;
+        commandedNectarVoltage = 0.0;
 
         setPID();
         closeGate();
+        register();
     }
 
     public void setPID() {
-        pShooter.setVelocityPIDFCoefficients(ShooterParams.SHOOTER_P, 0, ShooterParams.SHOOTER_D, ShooterParams.SHOOTER_F);
-        nShooter.setVelocityPIDFCoefficients(ShooterParams.SHOOTER_P, 0, ShooterParams.SHOOTER_D, ShooterParams.SHOOTER_F);
+        pollenController = new PIDController(ShooterParams.POLLEN_P, ShooterParams.POLLEN_I, ShooterParams.POLLEN_D);
+        nectarController = new PIDController(ShooterParams.NECTAR_P, ShooterParams.NECTAR_I, ShooterParams.NECTAR_D);
     }
 
     @Override
@@ -110,18 +138,24 @@ public class ShooterSubsystem extends SubsystemBase {
             ShooterParams.RESET_PID = false;
         }
 
+        if (voltageTimer.milliseconds() >= 250) {
+            inputVoltage = batteryVoltageSensor.getVoltage();
+            voltageTimer.reset();
+        }
+
         runShooter(ShooterParams.autoRPM); // Run this every loop for now so we can tune
 
         telemetry.addData("Pollen RPM", getPollenRPM());
         telemetry.addData("Pollen RPM Target", ShooterParams.pTargetRPM);
         telemetry.addData("Nectar RPM", getNectarRPM());
         telemetry.addData("Nectar RPM Target", ShooterParams.nTargetRPM);
-        telemetry.addData("Time", now / 1000);
+        telemetry.addData("Pollen Voltage", commandedPollenVoltage);
+        telemetry.addData("Nectar Voltage", commandedNectarVoltage);
+        telemetry.addData("Input Voltage", inputVoltage);
     }
 
-    // Do nothing command to keep the periodic function being called.
-    public Command defaultCommand() {
-        return run(() -> {});
+    public boolean isFlywheelBrownedOut() {
+        return commandedPollenVoltage >= inputVoltage || commandedNectarVoltage >= inputVoltage;
     }
 
     public void runShooter(double nRPM, double pRPM ) {
@@ -186,11 +220,29 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     void setPollenRPM(double rpm) {
-        pShooter.setVelocity(pollenRPMToVelocity(rpm));
+        double currentVelocityTPS = pShooter.getVelocity();
+        double targetVelocityTPS = pollenRPMToVelocity(rpm);
+        double ff = ShooterParams.POLLEN_S + ShooterParams.POLLEN_F * targetVelocityTPS;
+        double pid = pollenController.calculate(currentVelocityTPS, targetVelocityTPS);
+        double commandedVoltage = rpm < 0.1 ? 0.0 : ff + pid;
+        if (Math.abs(commandedVoltage - commandedPollenVoltage) > 0.001) {
+            double dutyCycle = Math.min(1.0, Math.max(-1.0, commandedVoltage / inputVoltage));
+            pShooter.setPower(dutyCycle);
+            commandedPollenVoltage = commandedVoltage;
+        }
     }
 
     void setNectarRPM(double rpm) {
-        nShooter.setVelocity(nectarRPMToVelocity(rpm));
+        double currentVelocityTPS = nShooter.getVelocity();
+        double targetVelocityTPS = nectarRPMToVelocity(rpm);
+        double ff = ShooterParams.NECTAR_S + ShooterParams.NECTAR_F * targetVelocityTPS;
+        double pid = nectarController.calculate(currentVelocityTPS, targetVelocityTPS);
+        double commandedVoltage = rpm < 0.1 ? 0.0 : ff + pid;
+        if (Math.abs(commandedVoltage - commandedNectarVoltage) > 0.001) {
+            double dutyCycle = Math.min(1.0, Math.max(-1.0, commandedVoltage / inputVoltage));
+            nShooter.setPower(dutyCycle);
+            commandedNectarVoltage = commandedVoltage;
+        }
     }
 
     double getPollenRPM() {

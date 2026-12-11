@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -8,15 +9,20 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.teamcode.Alliance;
 import org.firstinspires.ftc.teamcode.Commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.IndexerSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.Subsystems.LynxController;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.VisionSubsystem;
 
 @TeleOp( name = "Shooter Tuning", group = "Tuning")
-@Disabled
+//@Disabled
+@Config
 public class ShooterTuning extends CommandOpMode {
+
+    public static Alliance alliance = Alliance.RED;
 
     ShooterSubsystem shooterSubsystem;
     VisionSubsystem visionSubsystem;
@@ -26,6 +32,8 @@ public class ShooterTuning extends CommandOpMode {
     IntakeSubsystem intakeSubsystem;
     private GamepadEx manipulatorController;
 
+    LynxController lynxController;
+
 
     @Override
     public void initialize() {
@@ -33,8 +41,11 @@ public class ShooterTuning extends CommandOpMode {
 
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         indexerSubsystem = new IndexerSubsystem(hardwareMap, telemetry);
-        shooterSubsystem = new ShooterSubsystem(hardwareMap, telemetry, null);
-        shooterSubsystem.setDefaultCommand(shooterSubsystem.defaultCommand());
+        visionSubsystem = new VisionSubsystem(hardwareMap, telemetry, alliance, this);
+        shooterSubsystem = new ShooterSubsystem(hardwareMap, telemetry, visionSubsystem);
+
+        lynxController = new LynxController(hardwareMap);
+        lynxController.enableManualBulkCaching();
 
         manipulatorController = new GamepadEx(gamepad2);
         manipulatorController.getGamepadButton(GamepadKeys.Button.CROSS).whileHeld(
@@ -45,8 +56,8 @@ public class ShooterTuning extends CommandOpMode {
 
     @Override
     public void run() {
+        lynxController.clearCache();
         super.run(); // runs the CommandScheduler
         telemetry.update();
-
     }
 }

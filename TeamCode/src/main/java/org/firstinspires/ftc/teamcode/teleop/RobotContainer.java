@@ -27,6 +27,7 @@ import org.firstinspires.ftc.teamcode.GobildaIndicatorLight;
 import org.firstinspires.ftc.teamcode.Subsystems.FlowerSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.IndexerSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.Subsystems.LynxController;
 import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.VisionSubsystem;
@@ -64,6 +65,7 @@ public class RobotContainer extends CommandOpMode {
     private ShooterSubsystem shooterSubsystem;
     private FlowerSubsystem flowerSubsystem;
 
+    private LynxController lynxController;
 
     // Commands
     private CommandDrivetrain driveCommand;
@@ -99,6 +101,9 @@ public class RobotContainer extends CommandOpMode {
     @Override
     public void initialize() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        lynxController = new LynxController(hardwareMap);
+        lynxController.enableManualBulkCaching();
+
         // Driver
         driverController = new GamepadEx(gamepad1);
         // Manipulator
@@ -133,7 +138,6 @@ public class RobotContainer extends CommandOpMode {
                         .whenPressed(() -> drivetrain.setPose(new Pose(0, 0, 0)));
 
         drivetrain.setDefaultCommand(driveCommand);
-        shooterSubsystem.setDefaultCommand(shooterSubsystem.defaultCommand());
 
         intakeCommand = new IntakeCommand(intakeSubsystem, indexerSubsystem);
         outtakeCommand = new OuttakeCommand(intakeSubsystem, indexerSubsystem);
@@ -184,32 +188,40 @@ public class RobotContainer extends CommandOpMode {
     @Override
     public void run() {
         logLoopTime();
+        lynxController.clearCache();
         super.run(); // runs the CommandScheduler
          Double bearing = visionSubsystem.getTargetBearing();
          if (bearing == null) {
-             blinky.setColor(GobildaIndicatorLight.Color.OFF);
-             blinky2.setColor(GobildaIndicatorLight.Color.OFF);
+             setBlinky(GobildaIndicatorLight.Color.OFF);
          } else if (bearing <= 5.0 && bearing >= -5.0) {
-             blinky.setColor(GobildaIndicatorLight.Color.GREEN);
-             blinky2.setColor(GobildaIndicatorLight.Color.GREEN);
+             if (shooterSubsystem.isFlywheelBrownedOut()) {
+                 setBlinky(GobildaIndicatorLight.Color.BLUE);
+             } else {
+                 setBlinky(GobildaIndicatorLight.Color.GREEN);
+             }
          } else {
-             blinky.setColor(GobildaIndicatorLight.Color.RED);
-             blinky2.setColor(GobildaIndicatorLight.Color.RED);
+             if (shooterSubsystem.isFlywheelBrownedOut()) {
+                 setBlinky(GobildaIndicatorLight.Color.VIOLET);
+             } else {
+                 setBlinky(GobildaIndicatorLight.Color.RED);
+             }
          }
-        telemetry.addData("Heading",drivetrain.getPose().heading());
+         telemetry.addData("Heading",drivetrain.getPose().heading());
          telemetry.addData("Pose", drivetrain.getPose());
-        telemetry.update();
+         telemetry.update();
     }
+
     @Override
     public void end() {
         blackboard.put("pose", drivetrain.getPose());
-
     }
+
     @Override
     public void preRun() {
         startTime = System.currentTimeMillis();
         flowerSubsystem.up();
     }
+
     private void logLoopTime() {
         long now = System.currentTimeMillis();
         if(loopStartTime > 0) {
@@ -225,6 +237,11 @@ public class RobotContainer extends CommandOpMode {
             gamepad1.rumble(2000);
             gamepad2.rumble(2000);
         }
+    }
+
+    private void setBlinky(GobildaIndicatorLight.Color color) {
+        blinky.setColor(color);
+        blinky2.setColor(color);
     }
 
 }
