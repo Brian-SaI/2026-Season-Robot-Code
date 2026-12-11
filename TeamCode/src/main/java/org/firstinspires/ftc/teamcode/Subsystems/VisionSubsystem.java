@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import android.annotation.SuppressLint;
 import android.util.Size;
 
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -40,24 +41,26 @@ public class VisionSubsystem extends SubsystemBase {
     public static boolean STREAMING_ENABLED = true;
 
     public VisionSubsystem(HardwareMap m, Telemetry telemetry, Alliance alliance, LinearOpMode opMode){
-        this.telemetry=telemetry;
+        this.telemetry = telemetry;
         this.alliance = alliance;
         this.opMode = opMode;
         initAprilTag(m);
         setManualExposure(EXPOSURE, GAIN);
         enableProcessing();
-
-
+        register();
     }
+
     public Double getDistanceToTarget(){
         if (target==null) {
             return null;
         }
         return target.ftcPose.range;
     }
+
     public boolean isTargetVisible() {
         return (target!=null);
     }
+
     public Double getTargetBearing(){
         if (target==null) {
             return null;
@@ -92,6 +95,7 @@ public class VisionSubsystem extends SubsystemBase {
         return null;
 
     }   // end method telemetryAprilTag()
+    @SuppressLint("DefaultLocale")
     @Override
     public void periodic() {
         if (visionPortal.getProcessorEnabled(aprilTag)) {
@@ -130,10 +134,6 @@ public class VisionSubsystem extends SubsystemBase {
 //
 //    }
 
-    // Do-nothing
-    public Command defaultCommand() {
-        return run(() -> {});
-    }
     private void checkStreaming() {
         if (streamingEnabled != STREAMING_ENABLED) {
             streamingEnabled = STREAMING_ENABLED;
@@ -145,7 +145,6 @@ public class VisionSubsystem extends SubsystemBase {
                 FtcDashboard.getInstance().stopCameraStream();
                 visionPortal.stopStreaming();
                 visionPortal.stopLiveView();
-
             }
         }
     }
@@ -182,12 +181,8 @@ public class VisionSubsystem extends SubsystemBase {
         // Create the vision portal by using a builder.
         VisionPortal.Builder builder = new VisionPortal.Builder();
 
-        // Set the camera (webcam vs. built-in RC phone camera).
-
+        // Set the camera
         builder.setCamera(m.get(WebcamName.class, "Webcam 1"));
-
-
-
 
         // Choose a camera resolution. Not all cameras support all resolutions.
         builder.setCameraResolution(new Size(640, 480));
@@ -196,7 +191,7 @@ public class VisionSubsystem extends SubsystemBase {
         builder.enableLiveView(true);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
-        builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
+        builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
 
         // Choose whether or not LiveView stops if no processors are enabled.
         // If set "true", monitor shows solid orange screen if no processors enabled.
@@ -208,7 +203,6 @@ public class VisionSubsystem extends SubsystemBase {
 
         // Build the Vision Portal, using the above settings.
         visionPortal = builder.build();
-
 
         visionPortal.resumeStreaming();
         FtcDashboard.getInstance().startCameraStream(visionPortal, 0);
