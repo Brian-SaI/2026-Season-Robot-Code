@@ -29,6 +29,7 @@ import org.firstinspires.ftc.teamcode.Commands.WaitForTargetCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.FlowerSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.IndexerSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.Subsystems.LynxController;
 import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.VisionSubsystem;
@@ -46,12 +47,12 @@ public abstract class AutoBase extends CommandOpMode {
 
     protected MecanumDrivetrain drivetrain;
     protected IntakeSubsystem intake;
-
     protected IndexerSubsystem indexer;
     protected ShooterSubsystem shooter;
     protected FlowerSubsystem flower;
-
     protected VisionSubsystem vision;
+    private LynxController lynxController;
+
     protected Timing.Timer autoTimer;
 
     public static class AutoState {
@@ -78,6 +79,9 @@ public abstract class AutoBase extends CommandOpMode {
     @Override
     public void initialize() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        lynxController = new LynxController(hardwareMap);
+        lynxController.enableManualBulkCaching();
+
         drivetrain = new MecanumDrivetrain(Constants.create(hardwareMap));
         drivetrain.calibratePinpoint();
         intake = new IntakeSubsystem(hardwareMap);
@@ -107,6 +111,7 @@ public abstract class AutoBase extends CommandOpMode {
 
     @Override
     public void run() {
+        lynxController.clearCache();
         if (!CommandScheduler.getInstance().isScheduled(states.get(currentState).behavior)) {
             currentState = states.get(currentState).nextState.get();
             schedule(states.get(currentState).behavior);
