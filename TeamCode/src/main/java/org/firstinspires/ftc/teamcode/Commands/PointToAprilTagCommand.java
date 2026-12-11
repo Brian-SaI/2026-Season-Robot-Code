@@ -15,8 +15,8 @@ public class PointToAprilTagCommand extends CommandBase {
     public static class AimParams {
         public static double AIM_P = 0.025;
         public static double AIM_D = 0.002;
-
         public static boolean RESET_AIM_PID = false;
+        public static double MIN_TURN_SPEED = 0.15;
     }
 
     private final MecanumDrivetrain mecanumDrivetrain;
@@ -51,15 +51,23 @@ public class PointToAprilTagCommand extends CommandBase {
     @Override
     public void execute() {
         Double targetBearing = visionSubsystem.getTargetBearing();
-        double turnSpeed = targetBearing != null ?
-                -autoAimController.calculate(targetBearing, 0) :
-                turn.getAsDouble();
+        double turnSpeed = targetBearing != null ? autoTurnSpeed(targetBearing) : turn.getAsDouble();
         mecanumDrivetrain.driveFieldCentric(forward.getAsDouble(),strafe.getAsDouble(), turnSpeed);
 
         if (AimParams.RESET_AIM_PID) {
             AimParams.RESET_AIM_PID = false;
             autoAimController.setPID(AimParams.AIM_P, 0.0, AimParams.AIM_D);
         }
+    }
+
+    private double autoTurnSpeed(double targetBearing) {
+        double turnSpeed = -autoAimController.calculate(targetBearing, 0);
+        if (Math.abs(targetBearing) <= 2.5) {
+            turnSpeed = 0.0;
+        } else if (Math.abs(turnSpeed) <= AimParams.MIN_TURN_SPEED) {
+            turnSpeed = Math.signum(turnSpeed) * AimParams.MIN_TURN_SPEED;
+        }
+        return turnSpeed;
     }
 
     @Override

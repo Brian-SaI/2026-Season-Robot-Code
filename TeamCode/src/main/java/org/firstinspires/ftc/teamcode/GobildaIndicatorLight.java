@@ -11,6 +11,7 @@ public class GobildaIndicatorLight {
         YELLOW(0.388),
         GREEN(0.5),
         BLUE(0.611),
+        VIOLET(0.722),
         OFF(0.0);
 
         double pwmValue;
