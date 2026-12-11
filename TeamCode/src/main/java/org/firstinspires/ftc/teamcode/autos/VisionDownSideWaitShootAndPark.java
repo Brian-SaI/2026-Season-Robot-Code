@@ -60,7 +60,7 @@ public class VisionDownSideWaitShootAndPark extends AutoBase{
         states.put("shoot",new AutoState(
                 sequential(
                         startFlywheel(),
-                        pause(1000),
+                        pause(1250),
                         shoot()
                 ),
                 () -> "park"

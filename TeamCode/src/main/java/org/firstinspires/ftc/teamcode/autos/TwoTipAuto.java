@@ -113,7 +113,7 @@ public class TwoTipAuto extends AutoBase {
         states.put("State1", new AutoState(
                 sequential(
                         startFlywheel(),
-                        pause(1000),
+                        pause(1250),
                         shoot(),
                         parallelRace(
                                 intake(),

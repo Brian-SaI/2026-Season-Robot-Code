@@ -83,10 +83,10 @@ public class VisionDownSideShootFlowerShoot extends AutoBase {
         drivetrain.setPose(start);
         states.put("State1", new AutoState(
                         parallelRace(
-                                pause(15_000),
+                                waitForTimeRemaining(6),
                                 waitForTarget()
                         ),
-                visionStateChange("shoot", "park")
+                        visionStateChange("shoot", "park")
         ));
         currentState = "State1";
         states.put("park", new AutoState(
@@ -99,8 +99,19 @@ public class VisionDownSideShootFlowerShoot extends AutoBase {
         states.put("shoot",new AutoState(
                 sequential(
                         startFlywheel(),
-                        pause(1000),
-                        shoot(),
+                        pause(1250),
+                        shoot()
+                ),
+                () -> {
+                    if (autoTimer.remainingTime() > 12) {
+                        return "get flower";
+                    } else {
+                        return "park";
+                    }
+                }));
+
+        states.put("get flower", new AutoState(
+                sequential(
                         follow(path1()),
                         flowerDown(),
                         parallelRace(
@@ -114,7 +125,10 @@ public class VisionDownSideShootFlowerShoot extends AutoBase {
                                 intake()),
                         flowerUp(),
                         followWithTimeOut(path1_2(), 2000),
-                        shoot()),
-                () ->"park" ));
+                        shoot()
+                ), () -> "park"
+        ));
     }
+
+
 }
