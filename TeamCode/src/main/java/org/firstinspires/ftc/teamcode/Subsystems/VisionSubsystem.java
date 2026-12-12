@@ -31,8 +31,8 @@ public class VisionSubsystem extends SubsystemBase {
     private VisionPortal visionPortal;
     private Telemetry telemetry;
     private AprilTagClusterDetection target;
-    public static int GAIN = 15;//19;
-    public static int EXPOSURE = 28;//22;
+    public static int GAIN = 31;//31;
+    public static int EXPOSURE = 25;//25;
     private Alliance alliance;
 
     private LinearOpMode opMode;
